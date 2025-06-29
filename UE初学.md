@@ -10,3 +10,5 @@ https://dev.epicgames.com/documentation/zh-cn/unreal-engine/code-a-firstperson-a
 ### 问题
 
 问题1：在做到自定义GameMode的时候，按教程的做法，无法选择到自己生成的蓝图，同时重启之后蓝图会找不到父类。但这个只在5.6引擎版本出现，5.5.4是没有这个问题的
+
+然后发现是因为在生成项目的时候是用蓝图初始化，如果用的是CPP初始化也没有问题
