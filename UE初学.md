@@ -41,3 +41,61 @@ UE5.6的第一人称射击项目初始化蓝图转C++彻底不行，转为UE5.5
 继续B站视频的学习
 
 今天主要是学行为输入，也就是视角和移动，目前只是照着教程写了一遍代码，各逻辑什么意思没有搞懂，需要专门一个个的去弄懂他们。
+
+## 第五天（2025年7月3日）
+### 学习内容
+今天是把第四天没搞懂的从头搞懂一次
+
+1、先说弹簧臂组件和摄像机组件，弹簧杆是用于让摄像机可以适应场景的，这些组件都要附着于角色的根组件上，弹簧杆附着根组件，摄像机附着弹簧杆
+
+2、为了不让角色跟着控制器动，比如左右旋转，可以通过bUseControllerRotationYaw=false设置，注意蓝图里面也会有对应的值，如果发现代码里面设置了但不生效的话可以检查蓝图
+
+3、为了让摄像机能跟着控制器旋转，需要将弹簧杆的bUsePawnControlRotatio=true,同时摄像机的bUsePawnControlRotation=false。因为弹簧杆动了，摄像机也就会动，摄像机不需要随着控制器动，不然会叠加旋转。
+
+4、蓝图中的MappingContext和InputAction搭配使用，这是UE的EnchanceInput的逻辑。首先生成InputAction后，MappingContext就可以选择到对应的InputAction，并可以设置将什么输入传给他。比如键盘输入，鼠标输入。
+
+这里需要注意的是，鼠标输入，会传一个Vector2D进去，左右移动为X，上下移动为Y。一般3D游戏往上推实际是向下看，所以Y要设置负值取值，这些是蓝图里面设置的。
+
+而键盘输入，实际上就是捕获键盘上的键被按下，生成的是一个(1,0,0)的向量，不管哪个键都是，在UE的坐标系中，往前是X轴，往右是Y轴，所以如果想按S键向后的话，要对X取负值。如果想A D键左右移动的话，需要先将输入调整成YXZ的读取，将（1，0，0）的1读取到Y那里去，然后A键再取负值。
+
+5、上述的输入最终都会传给设置的input，而这些input会再代码里面需要有对应的指针。
+
+6、mappingcontext也是有对应的指针的，而且还要用
+
+```
+UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(Player);
+    if (DefaultMapping) {
+        Subsystem->AddMappingContext(DefaultMapping, 0);
+    }
+```
+这样的代码将他激活成这个角色使用的mappingcontext，这是因为一个角色能使用的mappingcontext可能不止一个，在不同的状态可能需要处理不同的逻辑，比如中debuff了方向调转之类的。
+
+7、除了生成对应的指针后，再蓝图里面绑定InputAction资源外，还需要写对应的逻辑函数，并用
+```
+EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &APlayerCharacter::Look);
+```
+的方式绑定到对应的函数，这样键盘等物理输入就会传到函数里面了
+
+8、Look函数，就是移动鼠标的视角逻辑，取出来对应的2D向量，然后用
+```
+AddControllerYawInput(LookVector.X);
+AddControllerPitchInput(LookVector.Y);
+```
+添加给控制器即可
+
+9、Move函数比较特别
+```
+//这两个实际就是拿到控制器的水平旋转
+const FRotator Rotation = Controller->GetControlRotation();
+const FRotator YawRotation(0, Rotation.Yaw, 0);
+
+//这里就是将水平旋转向量转成世界坐标系下的向量
+const FVector ForwardDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
+const FVector RightDirection = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
+AddMovementInput(ForwardDirection, MoveVector.X);
+AddMovementInput(RightDirection, MoveVector.Y);
+```
+首先这里是希望按X键的时候，角色是朝当前的控制器视角的前方行走的，就是正对屏幕。所以是先取出来了控制器的水平旋转，然后换成世界坐标系下的旋转向量。将世界坐标系的旋转向量的X，和Y取出来，就是控制器的前方和右方。这时候让控制器朝这两个方向移动即可。
+
+这段代码是第三人称的标准移动逻辑
+
