@@ -116,3 +116,28 @@ AddMovementInput(RightDirection, MoveVector.Y);
 然后还继续学习了虚幻中的继承和组合，继承跟c++的一样，但是更推荐用组合，实际这里说的不太对，这两个不是同样的使用场景，UE中只有单继承，但可以用接口实现多继承的效果，这个还没研究。
 
 然后了解了Actor Pawn Character的关系 Actor是很基础的对象类了，在场景中的对象都可以用它，Pawn复杂一些，可以加骨骼，比如小猫小狗可以用这个，他是继承Actor的，Character一般是用于人形对象的，他是继承Pawn的。
+
+## 第七日（2025年7月6日）
+今天学的内容比较的杂，挑重点记录
+
+TArray，UE使用这个作为数组使用，替代vector，这个还是好理解的，当作普通数组用就可以了
+
+Line Trace:射线检测，实际就是从两个坐标点画一条线，检查这条线上的物体，使用LineTraceSingleByChannel，这里需要说一下Channel，Channel我认为就是UE指定的碰撞方式，比如想检测物理碰撞，那各个有实体物体的都会标识实体Channel，但如果是可视检查，一些透明的物体就不会标识不可见的Channel。类似这样
+
+组件化，就是将逻辑抽象到一个组件里面，组件可以附着于Actor对象的根节点上。这样是方便组件复用
+
+生成子弹，这里着重说一下SpawnActor，首先会有一个TSubclassOf<T> bpclass; 这个bpclass在蓝图里可以被绑定一个继承T的蓝图类，实际在运行时bpclass就代表这个蓝图类了
+
+SpawnActorDeferred<ABallProjectile>(BallProjectileClass, SpawnTransform);
+
+SpawnActor<ABallProjectile>(BallProjectileClass, SpawnLocation, GetActorRotation());
+
+这两个用法都类似，上面是延迟生成，延迟生成的意思就是我先弄出来一个对象给你，你可以设置他的属性，然后再生成。下面那个就是直接生成，我感觉很多此一举
+
+这两个的<ABallProjectile>实际只是检测用的，关键还是后面的BallProjectileClass，这个就是bpclass。这两个都是用来生成Actor的
+
+FTimerHandle 定时器，通过GetWorldTimerManager().SetTimer(FireTimerHandle, this, &AEnemy::Fire, FireInterval, true, FireDelay);这样来调用
+
+还是好理解的，定时器的句柄，调用对象，调用函数，间隔，是否循环，延迟
+
+注意这里的是否循环，代表是否不断循环这个定时器，直到执行ClearTimer，省去自己写了
