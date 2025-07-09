@@ -141,3 +141,16 @@ FTimerHandle 定时器，通过GetWorldTimerManager().SetTimer(FireTimerHandle, 
 还是好理解的，定时器的句柄，调用对象，调用函数，间隔，是否循环，延迟
 
 注意这里的是否循环，代表是否不断循环这个定时器，直到执行ClearTimer，省去自己写了
+
+## 第八-九日（2025年07月09日）
+昨天和今天都在摸索碰撞检测
+
+现在已知的是，一定要在蓝图里勾了simulation generates hit events，碰撞回调函数才会被触发
+
+现在没完全搞懂的就是Collision Enable里面的Query Only和 Physics Only
+
+我比较怀疑的就是使用 Physics Only就是交给物理系统去做碰撞检测，但如果物体的simulate physics没开，那就等于是没有检测了
+
+而使用query only则是通过block overlap ignore的设置去做碰撞判断的
+
+但开了simulate physics后，如果设置ignore的话，也是会穿过去的，这里还是比较迷
