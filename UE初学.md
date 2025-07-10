@@ -157,9 +157,11 @@ FTimerHandle 定时器，通过GetWorldTimerManager().SetTimer(FireTimerHandle, 
 
 ## 第十日 （2025年07月10日）
 今天学习的是接口类，接口类还是挺好懂的，就是将方法抽象出来服用，但UE里面有点神奇
-`	UFUNCTION(BlueprintNativeEvent, Category = "Health")`
-	`void Death();`
-	`virtual void Death_Implementation() = 0;`
+```
+UFUNCTION(BlueprintNativeEvent, Category = "Health")
+void Death();
+virtual void Death_Implementation() = 0;
+```
 要类似这样的实现接口了类，调用的时候就是XXInterface::Execute_Death
 
 BlueprintNativeEvent 会将修饰的函数映射到接口反射系统里面去，调用Execute_Death实际就是调用Death
