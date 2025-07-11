@@ -167,3 +167,14 @@ virtual void Death_Implementation() = 0;
 BlueprintNativeEvent 会将修饰的函数映射到接口反射系统里面去，调用Execute_Death实际就是调用Death
 
 Death又会根据是否是蓝图事件判断执行蓝图的Death相关还是还是Death_Implementation
+
+## 第十一天（2025年07月11日）
+今天学习的是Widget和Controller，Controller就是控制器，Widget类似UI，Widget里面可以加文本，加按钮这类东西
+
+按钮的触发是通过对操作添加映射做的OnClicked.AddDynamic，跟子弹的OnHit很像
+
+当需要操作UI菜单时，要调用SetInputMode(FInputModeUIOnly());
+
+当要恢复操作时要调用，SetInputMode(FInputModeGameOnly()); 
+
+UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this))); 这个调用方式时重载当前关卡
