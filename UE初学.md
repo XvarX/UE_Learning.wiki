@@ -178,3 +178,11 @@ Death又会根据是否是蓝图事件判断执行蓝图的Death相关还是还�
 当要恢复操作时要调用，SetInputMode(FInputModeGameOnly()); 
 
 UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this))); 这个调用方式时重载当前关卡
+
+## 第十二天（2025年07月13日）
+今天把入门学习完了，最后学习的时HealthWidget，HUD，和 声音，特效，都比较简单。
+
+入门课程还是可以的，带着走了一遍，虽然比较啰嗦，有些深一点的地方没讲清楚，但总算时入门了，跨出了第一步。后面就要开始按项目去制作学习了
+
+等到项目制作完毕了之后，再深入的研究DS
+
